@@ -6,6 +6,7 @@ import com.sail.dto.DeployResult;
 import com.sail.model.ProjectInfo;
 import com.sail.repository.ProjectInfoRepository;
 import com.sail.service.RollbackService.DeploymentTracker;
+import com.sail.service.ScanService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.services.elasticloadbalancingv2.ElasticLoadBalancingV2Client;
@@ -37,6 +38,7 @@ public class ContainerizedDeployService {
     private final EcsService ecsService;
     private final ProjectInfoRepository projectInfoRepository;
     private final RollbackService rollbackService;
+    private final ScanService scanService;
     private final ElasticLoadBalancingV2Client elbv2Client;
     private final String region;
     private final String clusterName;
@@ -55,6 +57,7 @@ public class ContainerizedDeployService {
                                       EcsService ecsService,
                                       ProjectInfoRepository projectInfoRepository,
                                       RollbackService rollbackService,
+                                      ScanService scanService,
                                       ElasticLoadBalancingV2Client elbv2Client,
                                       @Value("${aws.region}") String region,
                                       @Value("${sail.ecs.cluster.name:sail-cluster}") String clusterName,
@@ -72,6 +75,7 @@ public class ContainerizedDeployService {
         this.ecsService = ecsService;
         this.projectInfoRepository = projectInfoRepository;
         this.rollbackService = rollbackService;
+        this.scanService = scanService;
         this.elbv2Client = elbv2Client;
         this.region = region;
         this.clusterName = clusterName;
@@ -92,8 +96,22 @@ public class ContainerizedDeployService {
         ProjectInfo projectInfo = null;
 
         try {
+            System.out.println("=== CONTAINERIZED DEPLOY START ===");
+            System.out.println("Project ID: " + projectId);
+            System.out.println("Env vars: " + envVars);
+
             projectInfo = projectInfoRepository.findById(projectId)
                     .orElseThrow(() -> new RuntimeException("Project not found: " + projectId));
+            System.out.println("Found project: " + projectInfo.getFileName() + ", type: " + projectInfo.getProjectType());
+
+            // Auto-scan if project type not set (e.g., deploy called directly without scan)
+            if (projectInfo.getProjectType() == null) {
+                System.out.println("Project type not set, running scan first...");
+                scanService.scanProject(projectId);
+                // Reload project info after scan
+                projectInfo = projectInfoRepository.findById(projectId)
+                        .orElseThrow(() -> new RuntimeException("Project not found after scan: " + projectId));
+            }
 
             String projectType = projectInfo.getProjectType();
             // Support all containerizable frameworks
@@ -186,13 +204,15 @@ public class ContainerizedDeployService {
             return result;
 
         } catch (Exception e) {
+            System.err.println("=== CONTAINERIZED DEPLOY ERROR ===");
+            e.printStackTrace();
             String rollbackSummary = tracker.rollbackAll();
             if (projectInfo != null) {
                 projectInfo.setStatus("FAILED");
                 projectInfoRepository.save(projectInfo);
             }
             result.setStatus("FAILED");
-            result.setErrorMessage(e.getMessage());
+            result.setErrorMessage(e.getMessage() != null ? e.getMessage() : e.toString());
             result.setRollbackSummary(rollbackSummary);
             return result;
         }
