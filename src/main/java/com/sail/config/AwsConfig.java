@@ -3,6 +3,7 @@ package com.sail.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -26,6 +27,7 @@ public class AwsConfig {
     private String region;
 
     @Bean
+    @Lazy
     public S3Client s3Client() {
         return S3Client.builder()
                 .region(Region.of(region))
@@ -34,6 +36,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public LambdaClient lambdaClient() {
         return LambdaClient.builder()
                 .region(Region.of(region))
@@ -42,6 +45,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public ApiGatewayClient apiGatewayClient() {
         return ApiGatewayClient.builder()
                 .region(Region.of(region))
@@ -50,6 +54,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public CloudFrontClient cloudFrontClient() {
         return CloudFrontClient.builder()
                 .region(Region.AWS_GLOBAL)
@@ -59,6 +64,7 @@ public class AwsConfig {
 
     // SAIL 3.0 - New AWS Service Clients
     @Bean
+    @Lazy
     public EcrClient ecrClient() {
         return EcrClient.builder()
                 .region(Region.of(region))
@@ -67,6 +73,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public EcsClient ecsClient() {
         return EcsClient.builder()
                 .region(Region.of(region))
@@ -75,6 +82,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public ElasticLoadBalancingV2Client elasticLoadBalancingV2Client() {
         return ElasticLoadBalancingV2Client.builder()
                 .region(Region.of(region))
@@ -83,6 +91,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public RdsClient rdsClient() {
         return RdsClient.builder()
                 .region(Region.of(region))
@@ -91,6 +100,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public CloudWatchClient cloudWatchClient() {
         return CloudWatchClient.builder()
                 .region(Region.of(region))
@@ -99,6 +109,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public CloudWatchLogsClient cloudWatchLogsClient() {
         return CloudWatchLogsClient.builder()
                 .region(Region.of(region))
@@ -107,6 +118,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public SnsClient snsClient() {
         return SnsClient.builder()
                 .region(Region.of(region))
@@ -115,6 +127,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public Ec2Client ec2Client() {
         return Ec2Client.builder()
                 .region(Region.of(region))
@@ -123,6 +136,7 @@ public class AwsConfig {
     }
 
     @Bean
+    @Lazy
     public StsClient stsClient() {
         return StsClient.builder()
                 .region(Region.of(region))

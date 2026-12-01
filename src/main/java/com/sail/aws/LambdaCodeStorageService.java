@@ -11,6 +11,7 @@ import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.File;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Stores Lambda code packages (JARs) in S3 for use with CreateFunction/UpdateFunction.
@@ -25,8 +26,12 @@ public class LambdaCodeStorageService {
                                     @Value("${aws.lambda.code.bucket}") String codeBucketName) {
         this.s3Client = s3Client;
         this.codeBucketName = codeBucketName;
+    }
 
-        ensureBucketExists();
+    @jakarta.annotation.PostConstruct
+    public void init() {
+        // Run bucket check asynchronously to not block startup
+        CompletableFuture.runAsync(this::ensureBucketExists);
     }
 
     private void ensureBucketExists() {
