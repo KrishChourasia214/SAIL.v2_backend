@@ -1,0 +1,13 @@
+target/
+.mvn/
+.git/
+.gitignore
+*.md
+*.log
+Dockerfile
+.dockerignore
+*.iml
+.idea/
+*.class
+*.jar
+!target/sail-backend-1.0.0.jar
