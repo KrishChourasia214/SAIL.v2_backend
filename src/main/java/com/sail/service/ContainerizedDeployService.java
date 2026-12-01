@@ -8,9 +8,9 @@ import com.sail.repository.ProjectInfoRepository;
 import com.sail.service.RollbackService.DeploymentTracker;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import software.amazon.awssdk.services.elbv2.ElasticLoadBalancingV2Client;
-import software.amazon.awssdk.services.elbv2.model.DescribeLoadBalancersRequest;
-import software.amazon.awssdk.services.elbv2.model.DescribeLoadBalancersResponse;
+import software.amazon.awssdk.services.elasticloadbalancingv2.ElasticLoadBalancingV2Client;
+import software.amazon.awssdk.services.elasticloadbalancingv2.model.DescribeLoadBalancersRequest;
+import software.amazon.awssdk.services.elasticloadbalancingv2.model.DescribeLoadBalancersResponse;
 
 import java.io.IOException;
 import java.util.HashMap;
